@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06061A">
+<title>ロビタ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#06061A;color:#F4F4F4;font-family:sans-serif}
+iframe{display:block;border:0;width:100%;height:100%}
+#wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#A9A9C8;font-size:15px;pointer-events:none}
+</style></head><body>
+<div id="wait">ロビタを開いています…</div>
+<iframe id="app" title="ロビタ" allow="clipboard-write; microphone"></iframe>
+<script>
+// ロビタの入口。ロビタの画面（GAS）をこの枠の中で開く。枠の中なら、GASの画面の上に出る帯が出ない。
+// 画面の中でロビタの別の画面へのリンクを押すと、画面から知らせが来るので、この枠の中で開き直す（ロビタの住所の物だけ）。
+const APP='https://script.google.com/macros/s/AKfycbwoQXjWvvJaVz90fyM3UlMQ1AF3b2Vj0OCA7wYMf2nf-5ipXWVGgFZdRb_1JwFRvHskKg/exec';
+const frame=document.getElementById('app');
+function open(href){const u=new URL(href);u.searchParams.set('shell','1');frame.src=u.href;
+  const here=new URLSearchParams();for(const [k,v] of u.searchParams)if(k!=='shell')here.set(k,v);history.replaceState(null,'','?'+here.toString());
+  const v=here.get('view');document.title=v==='notice'?'ロビタ｜掲示板':v==='sagyo'?'ロビタ｜作業日誌':v==='task'?'ロビタ｜やる事':v==='kizai'?'ロビタ｜機材ノート':v==='tips'?'ロビタ｜tips':v==='search'?'ロビタ｜検索':v===null?'ロビタ｜入力':'ロビタ';}
+window.addEventListener('message',e=>{
+  if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin))return;
+  const d=e.data;if(!d||d.type!=='rovita-go'||typeof d.href!=='string'||!d.href.startsWith(APP))return;
+  open(d.href);
+});
+frame.addEventListener('load',()=>{document.getElementById('wait').hidden=true;});
+const start=new URL(APP);for(const [k,v] of new URLSearchParams(location.search))start.searchParams.set(k,v);if(!start.searchParams.has('view'))start.searchParams.set('view','memo');
+open(start.href);
+</script>
+</body></html>
