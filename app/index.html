@@ -25,7 +25,7 @@ window.addEventListener('message',e=>{
   const d=e.data;if(!d||d.type!=='rovita-go'||typeof d.href!=='string'||!d.href.startsWith(APP))return;
   open(d.href);
 });
-frame.addEventListener('load',()=>{document.getElementById('wait').hidden=true;});
+frame.addEventListener('load',()=>{const w=document.getElementById('wait');if(w)w.remove();});
 const start=new URL(APP);for(const [k,v] of new URLSearchParams(location.search))start.searchParams.set(k,v);if(!start.searchParams.has('view'))start.searchParams.set('view','memo');
 open(start.href);
 </script>
